@@ -1,0 +1,128 @@
+<!DOCTYPE html>
+<html lang="es">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Crear ruta | Sevilla Explorer</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&family=Playfair+Display:wght@700;800&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="./css/styles.css" />
+  </head>
+  <body>
+    <header class="site-header">
+      <div class="shell nav-shell">
+        <a class="brand" href="./index.html" aria-label="Sevilla Explorer">
+          <span class="brand-mark" aria-hidden="true">S</span>
+          <span>Sevilla Explorer</span>
+        </a>
+        <nav class="site-nav" aria-label="Navegación principal">
+          <a href="./search.html">Descubre Sevilla</a>
+          <a class="active" href="./route.html" aria-current="page">Crear ruta</a>
+        </nav>
+      </div>
+    </header>
+
+    <main class="shell page-stack">
+      <section class="page-hero route-hero">
+        <p class="eyebrow">Planificador</p>
+        <h1>Crea tu ruta en Sevilla</h1>
+        <p>Elige tus preferencias y genera un itinerario aproximado.</p>
+      </section>
+
+      <section class="planner-layout">
+        <form id="route-form" class="planner-panel">
+          <div class="section-title">
+            <h2>Preferencias</h2>
+            <p>Ajusta la ruta segun tu tiempo, presupuesto y tipo de visita.</p>
+          </div>
+
+          <label>
+            Interés
+            <select id="route-interest">
+              <option value="">Todos</option>
+              <option value="Historia">Historia</option>
+              <option value="Arte y cultura">Arte y cultura</option>
+              <option value="Gastronomia">Gastronomía</option>
+              <option value="Compras">Compras</option>
+              <option value="Naturaleza">Naturaleza</option>
+              <option value="Familias">Familiar</option>
+            </select>
+          </label>
+
+          <label>
+            Categoría preferida
+            <input id="route-category" type="text" list="route-category-options" placeholder="Todas" autocomplete="off" />
+            <datalist id="route-category-options"></datalist>
+          </label>
+          <label>
+            Barrio
+            <input id="route-district" type="text" list="route-district-options" placeholder="Todos" autocomplete="off" />
+            <datalist id="route-district-options"></datalist>
+          </label>
+          <label class="check-row">
+            <input id="route-free" type="checkbox" />
+            <span>Solo gratuitos</span>
+          </label>
+          <label>
+            Presupuesto máximo
+            <input id="route-budget" type="number" min="0" step="1" placeholder="Euros" />
+          </label>
+          <label>
+            Duración máxima
+            <input id="route-max-minutes" type="number" min="30" max="600" value="120" />
+          </label>
+          <label>
+            Número máximo de lugares
+            <input id="route-max-places" type="number" min="1" max="12" value="4" />
+          </label>
+          <label>
+            Tipo de visitante
+            <select id="route-visitor-type">
+              <option value="adult">Adulto</option>
+              <option value="student">Estudiante</option>
+              <option value="senior">Jubilado</option>
+            </select>
+          </label>
+          <label class="check-row">
+            <input id="route-events" type="checkbox" />
+            <span>Preferir lugares con eventos</span>
+          </label>
+
+          <div class="quick-modes">
+            <button class="chip" type="button" data-route-mode="low-cost">Ruta low cost</button>
+            <button class="chip" type="button" data-route-mode="cultural">Ruta cultural</button>
+            <button class="chip" type="button" data-route-mode="quick">Ruta rápida</button>
+            <button class="chip" type="button" data-route-mode="events">Ruta con eventos</button>
+          </div>
+
+          <button class="btn btn-primary btn-wide" type="submit">Generar ruta</button>
+          <button class="btn btn-secondary btn-wide" id="clear-saved-route" type="button">Limpiar ruta guardada</button>
+        </form>
+
+        <section class="route-output" aria-labelledby="route-result-title">
+          <div class="results-heading">
+            <div>
+              <p class="eyebrow">Resultado</p>
+              <h2 id="route-result-title">Tu itinerario</h2>
+            </div>
+            <p id="route-status" class="insights" role="status">Todavía no se ha generado ninguna ruta.</p>
+          </div>
+
+          <div id="saved-route" class="saved-route hidden"></div>
+          <div id="route-summary" class="route-summary hidden"></div>
+          <div id="route-explanation" class="route-explanation hidden"></div>
+          <ol id="route-timeline" class="route-timeline" aria-live="polite"></ol>
+        </section>
+      </section>
+    </main>
+
+    <script src="./js/api.js"></script>
+    <script src="./js/place-images.js"></script>
+    <script src="./js/ui.js"></script>
+    <script src="./js/route.js"></script>
+  </body>
+</html>

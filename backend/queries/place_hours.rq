@@ -1,0 +1,18 @@
+PREFIX : <http://example.org/turismo#>
+PREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>
+
+SELECT ?hour ?label ?opening ?closing ?unavailable ?notes
+WHERE {
+  VALUES ?place { {{PLACE_VALUE}} }
+  ?place :tieneHorario ?hour .
+  ?hour a :Horario .
+  OPTIONAL {
+    ?hour rdfs:label ?label .
+    FILTER(LANG(?label) = "" || LANGMATCHES(LANG(?label), "es"))
+  }
+  OPTIONAL { ?hour :horaApertura ?opening . }
+  OPTIONAL { ?hour :horaCierre ?closing . }
+  OPTIONAL { ?hour :horarioNoDisponible ?unavailable . }
+  OPTIONAL { ?hour :observacionesHorario ?notes . }
+}
+ORDER BY ?label ?opening

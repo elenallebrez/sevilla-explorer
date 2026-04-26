@@ -1,0 +1,88 @@
+PREFIX : <http://example.org/turismo#>
+PREFIX rdf: <http://www.w3.org/1999/02/22-rdf-syntax-ns#>
+PREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>
+PREFIX owl: <http://www.w3.org/2002/07/owl#>
+PREFIX geo1: <http://www.w3.org/2003/01/geo/wgs84_pos#>
+PREFIX xsd: <http://www.w3.org/2001/XMLSchema#>
+
+SELECT
+  ?place
+  ?name
+  (SAMPLE(?categoryName) AS ?category)
+  (SAMPLE(?zoneName) AS ?district)
+  (SAMPLE(?latValue) AS ?lat)
+  (SAMPLE(?lonValue) AS ?lon)
+  (SAMPLE(?visitTimeValue) AS ?visit_time)
+  (SAMPLE(?visitDurationIsoValue) AS ?visit_duration_iso)
+  (SAMPLE(?priceValue) AS ?price)
+  (SAMPLE(?freeValue) AS ?free)
+  (GROUP_CONCAT(DISTINCT ?interestName; separator="|") AS ?interests)
+  (SAMPLE(?hasEventsValue) AS ?has_events)
+WHERE {
+  ?place a ?categoryClass .
+  ?categoryClass rdfs:subClassOf* :LugarVisitable .
+  FILTER(?categoryClass != :LugarVisitable)
+  FILTER(?categoryClass != owl:NamedIndividual)
+  FILTER NOT EXISTS {
+    ?place a ?moreSpecificClass .
+    ?moreSpecificClass rdfs:subClassOf+ ?categoryClass .
+    ?moreSpecificClass rdfs:subClassOf* :LugarVisitable .
+  }
+
+  OPTIONAL {
+    ?place rdfs:label ?label .
+    FILTER(LANG(?label) = "" || LANGMATCHES(LANG(?label), "es"))
+  }
+  BIND(COALESCE(?label, STRAFTER(STR(?place), "#")) AS ?name)
+
+  OPTIONAL {
+    ?categoryClass rdfs:label ?categoryLabel .
+    FILTER(LANG(?categoryLabel) = "" || LANGMATCHES(LANG(?categoryLabel), "es"))
+  }
+  BIND(COALESCE(?categoryLabel, STRAFTER(STR(?categoryClass), "#")) AS ?categoryName)
+
+  OPTIONAL {
+    ?place :estaEnZona ?zone .
+    OPTIONAL {
+      ?zone rdfs:label ?zoneLabel .
+      FILTER(LANG(?zoneLabel) = "" || LANGMATCHES(LANG(?zoneLabel), "es"))
+    }
+    BIND(COALESCE(?zoneLabel, STRAFTER(STR(?zone), "#")) AS ?zoneName)
+  }
+
+  OPTIONAL { { ?place :latitud ?latValue } UNION { ?place geo1:lat ?latValue } }
+  OPTIONAL { { ?place :longitud ?lonValue } UNION { ?place geo1:long ?lonValue } }
+  OPTIONAL { ?place :duracionEstimada ?visitTimeValue . }
+  OPTIONAL { ?place :duracionISO ?visitDurationIsoValue . }
+  OPTIONAL { ?place :precioEntrada ?legacyPrice . }
+  OPTIONAL { ?place :esGratis ?legacyFree . }
+  OPTIONAL {
+    ?place :tieneTarifa ?generalTariff .
+    ?generalTariff a :Tarifa ;
+                   :tieneColectivo :VisitanteGeneral ;
+                   :importeTarifa ?tariffPrice ;
+                   :esTarifaGratuita ?tariffFree .
+  }
+  OPTIONAL {
+    ?place :recomendadoPara ?interest .
+    OPTIONAL {
+      ?interest rdfs:label ?interestLabel .
+      FILTER(LANG(?interestLabel) = "" || LANGMATCHES(LANG(?interestLabel), "es"))
+    }
+    BIND(COALESCE(?interestLabel, STRAFTER(STR(?interest), "#")) AS ?interestName)
+  }
+  OPTIONAL {
+    ?place :estaEnZona ?eventZone .
+    ?event a ?eventClass ;
+           :seCelebraEn ?eventZone .
+    ?eventClass rdfs:subClassOf* :Evento .
+  }
+
+  BIND(COALESCE(?tariffPrice, ?legacyPrice) AS ?priceValue)
+  BIND(COALESCE(?tariffFree, ?legacyFree, IF(BOUND(?legacyPrice) && ?legacyPrice = 0, true, false)) AS ?freeValue)
+  BIND(IF(BOUND(?event), true, false) AS ?hasEventsValue)
+
+  {{FILTERS}}
+}
+GROUP BY ?place ?name
+ORDER BY LCASE(STR(?name))

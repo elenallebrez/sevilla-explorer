@@ -1,0 +1,47 @@
+PREFIX : <http://example.org/turismo#>
+PREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>
+
+SELECT DISTINCT ?kind ?value
+WHERE {
+  {
+    ?class rdfs:subClassOf* :LugarVisitable .
+    FILTER(?class != :LugarVisitable)
+    OPTIONAL {
+      ?class rdfs:label ?label .
+      FILTER(LANG(?label) = "" || LANGMATCHES(LANG(?label), "es"))
+    }
+    BIND("categories" AS ?kind)
+    BIND(COALESCE(?label, STRAFTER(STR(?class), "#")) AS ?value)
+  }
+  UNION
+  {
+    ?place :estaEnZona ?zone .
+    OPTIONAL {
+      ?zone rdfs:label ?label .
+      FILTER(LANG(?label) = "" || LANGMATCHES(LANG(?label), "es"))
+    }
+    BIND("districts" AS ?kind)
+    BIND(COALESCE(?label, STRAFTER(STR(?zone), "#")) AS ?value)
+  }
+  UNION
+  {
+    ?interest a :InteresTuristico .
+    OPTIONAL {
+      ?interest rdfs:label ?label .
+      FILTER(LANG(?label) = "" || LANGMATCHES(LANG(?label), "es"))
+    }
+    BIND("interests" AS ?kind)
+    BIND(COALESCE(?label, STRAFTER(STR(?interest), "#")) AS ?value)
+  }
+  UNION
+  {
+    ?visitor a :TipoVisitante .
+    OPTIONAL {
+      ?visitor rdfs:label ?label .
+      FILTER(LANG(?label) = "" || LANGMATCHES(LANG(?label), "es"))
+    }
+    BIND("visitor_types" AS ?kind)
+    BIND(COALESCE(?label, STRAFTER(STR(?visitor), "#")) AS ?value)
+  }
+}
+ORDER BY ?kind ?value

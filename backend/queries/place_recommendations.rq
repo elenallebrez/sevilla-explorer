@@ -1,0 +1,47 @@
+PREFIX : <http://example.org/turismo#>
+PREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>
+PREFIX owl: <http://www.w3.org/2002/07/owl#>
+
+SELECT DISTINCT ?place ?name ?category ?district ?price ?free
+WHERE {
+  VALUES ?source { {{PLACE_VALUE}} }
+  ?source a ?sourceCategory .
+  ?source :estaEnZona ?sourceZone .
+  OPTIONAL { ?source :recomendadoPara ?sourceInterest . }
+
+  ?place a ?categoryClass .
+  ?categoryClass rdfs:subClassOf* :LugarVisitable .
+  FILTER(?place != ?source)
+  FILTER(?categoryClass != :LugarVisitable)
+  FILTER(?categoryClass != owl:NamedIndividual)
+  FILTER(
+    EXISTS { ?place :recomendadoPara ?sourceInterest } ||
+    ?categoryClass = ?sourceCategory ||
+    EXISTS { ?place :estaEnZona ?sourceZone }
+  )
+  OPTIONAL {
+    ?place rdfs:label ?label .
+    FILTER(LANG(?label) = "" || LANGMATCHES(LANG(?label), "es"))
+  }
+  OPTIONAL {
+    ?categoryClass rdfs:label ?categoryLabel .
+    FILTER(LANG(?categoryLabel) = "" || LANGMATCHES(LANG(?categoryLabel), "es"))
+  }
+  OPTIONAL {
+    ?place :estaEnZona ?zone .
+    OPTIONAL {
+      ?zone rdfs:label ?zoneLabel .
+      FILTER(LANG(?zoneLabel) = "" || LANGMATCHES(LANG(?zoneLabel), "es"))
+    }
+    BIND(COALESCE(?zoneLabel, STRAFTER(STR(?zone), "#")) AS ?district)
+  }
+  OPTIONAL {
+    ?place :tieneTarifa ?tariff .
+    ?tariff :tieneColectivo :VisitanteGeneral ;
+            :importeTarifa ?price ;
+            :esTarifaGratuita ?free .
+  }
+  BIND(COALESCE(?label, STRAFTER(STR(?place), "#")) AS ?name)
+  BIND(COALESCE(?categoryLabel, STRAFTER(STR(?categoryClass), "#")) AS ?category)
+}
+LIMIT 8

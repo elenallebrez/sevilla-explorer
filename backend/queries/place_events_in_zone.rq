@@ -1,0 +1,29 @@
+PREFIX : <http://example.org/turismo#>
+PREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>
+
+SELECT DISTINCT ?event ?name ?type ?month_start ?month_end ?date_start ?date_end ?url
+WHERE {
+  VALUES ?place { {{PLACE_VALUE}} }
+  ?place :estaEnZona ?zone .
+  ?event a ?eventClass ;
+         :seCelebraEn ?zone .
+  ?eventClass rdfs:subClassOf* :Evento .
+  FILTER(?eventClass != :Evento)
+  OPTIONAL {
+    ?event rdfs:label ?eventLabel .
+    FILTER(LANG(?eventLabel) = "" || LANGMATCHES(LANG(?eventLabel), "es"))
+  }
+  OPTIONAL {
+    ?eventClass rdfs:label ?typeLabel .
+    FILTER(LANG(?typeLabel) = "" || LANGMATCHES(LANG(?typeLabel), "es"))
+  }
+  OPTIONAL { ?event :mesInicio ?month_start . }
+  OPTIONAL { ?event :mesFin ?month_end . }
+  OPTIONAL { ?event :fechaInicio ?date_start . }
+  OPTIONAL { ?event :fechaFin ?date_end . }
+  OPTIONAL { ?event :sitioWebOficial ?url . }
+  BIND(COALESCE(?eventLabel, STRAFTER(STR(?event), "#")) AS ?name)
+  BIND(COALESCE(?typeLabel, STRAFTER(STR(?eventClass), "#")) AS ?type)
+}
+ORDER BY ?month_start ?name
+LIMIT 6

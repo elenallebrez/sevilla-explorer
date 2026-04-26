@@ -1,0 +1,35 @@
+PREFIX : <http://example.org/turismo#>
+PREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>
+PREFIX owl: <http://www.w3.org/2002/07/owl#>
+PREFIX geo1: <http://www.w3.org/2003/01/geo/wgs84_pos#>
+
+SELECT DISTINCT ?place ?name ?category ?district ?lat ?lon
+WHERE {
+  VALUES ?source { {{PLACE_VALUE}} }
+  ?source :estaCercaDe ?place .
+  ?place a ?categoryClass .
+  ?categoryClass rdfs:subClassOf* :LugarVisitable .
+  FILTER(?categoryClass != :LugarVisitable)
+  FILTER(?categoryClass != owl:NamedIndividual)
+  OPTIONAL {
+    ?place rdfs:label ?label .
+    FILTER(LANG(?label) = "" || LANGMATCHES(LANG(?label), "es"))
+  }
+  OPTIONAL {
+    ?categoryClass rdfs:label ?categoryLabel .
+    FILTER(LANG(?categoryLabel) = "" || LANGMATCHES(LANG(?categoryLabel), "es"))
+  }
+  OPTIONAL {
+    ?place :estaEnZona ?zone .
+    OPTIONAL {
+      ?zone rdfs:label ?zoneLabel .
+      FILTER(LANG(?zoneLabel) = "" || LANGMATCHES(LANG(?zoneLabel), "es"))
+    }
+    BIND(COALESCE(?zoneLabel, STRAFTER(STR(?zone), "#")) AS ?district)
+  }
+  OPTIONAL { { ?place :latitud ?lat } UNION { ?place geo1:lat ?lat } }
+  OPTIONAL { { ?place :longitud ?lon } UNION { ?place geo1:long ?lon } }
+  BIND(COALESCE(?label, STRAFTER(STR(?place), "#")) AS ?name)
+  BIND(COALESCE(?categoryLabel, STRAFTER(STR(?categoryClass), "#")) AS ?category)
+}
+LIMIT 8

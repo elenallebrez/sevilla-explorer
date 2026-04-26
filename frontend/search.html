@@ -1,0 +1,116 @@
+<!DOCTYPE html>
+<html lang="es">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Descubre Sevilla | Sevilla Explorer</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&family=Playfair+Display:wght@700;800&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="./css/styles.css" />
+  </head>
+  <body>
+    <header class="site-header">
+      <div class="shell nav-shell">
+        <a class="brand" href="./index.html" aria-label="Sevilla Explorer">
+          <span class="brand-mark" aria-hidden="true">S</span>
+          <span>Sevilla Explorer</span>
+        </a>
+        <nav class="site-nav" aria-label="Navegación principal">
+          <a class="active" href="./search.html" aria-current="page">Descubre Sevilla</a>
+          <a href="./route.html">Crear ruta</a>
+        </nav>
+      </div>
+    </header>
+
+    <main class="shell page-stack">
+      <section class="page-hero">
+        <p class="eyebrow">Descubre Sevilla</p>
+        <h1>Descubre Sevilla</h1>
+        <p>Busca lugares y encuentra planes que encajen contigo.</p>
+      </section>
+
+      <section class="filter-panel" aria-labelledby="filters-title">
+        <div class="section-title">
+          <h2 id="filters-title">Encuentra tu proximo plan</h2>
+          <p>Combina búsqueda, barrio, categoría, precio y tiempo disponible.</p>
+        </div>
+
+        <form id="search-form" class="filter-grid">
+          <label>
+            Buscar por nombre
+            <input id="search-name" type="search" placeholder="Ej. Giralda, Triana, Alcázar" autocomplete="off" />
+          </label>
+          <label>
+            Categoría
+            <input id="search-category" type="text" list="category-options" placeholder="Todas" autocomplete="off" />
+            <datalist id="category-options"></datalist>
+          </label>
+          <label>
+            Barrio
+            <input id="search-district" type="text" list="district-options" placeholder="Todos" autocomplete="off" />
+            <datalist id="district-options"></datalist>
+          </label>
+          <label>
+            Interés
+            <input id="search-interest" type="text" list="interest-options" placeholder="Todos" autocomplete="off" />
+            <datalist id="interest-options"></datalist>
+          </label>
+          <label>
+            Tiempo máximo
+            <input id="search-max-time" type="number" min="1" max="600" placeholder="Minutos" />
+          </label>
+          <label class="check-row">
+            <input id="search-free" type="checkbox" />
+            <span>Solo gratis</span>
+          </label>
+          <label class="check-row">
+            <input id="search-events" type="checkbox" />
+            <span>Con eventos en la zona</span>
+          </label>
+          <div class="form-actions">
+            <button class="btn btn-primary" type="submit">Buscar</button>
+            <button class="btn btn-secondary" id="clear-filters" type="button">Limpiar</button>
+          </div>
+        </form>
+
+        <div class="quick-modes" aria-label="Modos rápidos">
+          <button class="chip" type="button" data-mode="first-time">Primera vez en Sevilla</button>
+          <button class="chip" type="button" data-mode="low-cost">Low cost</button>
+          <button class="chip" type="button" data-mode="cultural">Cultural</button>
+          <button class="chip" type="button" data-mode="short-walk">Paseo corto</button>
+          <button class="chip" type="button" data-mode="events">Con eventos</button>
+        </div>
+      </section>
+
+      <section class="results-section" aria-labelledby="results-title">
+        <div class="results-heading">
+          <div>
+            <p class="eyebrow">Resultados</p>
+            <h2 id="results-title">Lugares recomendados</h2>
+          </div>
+          <p id="insights" class="insights" role="status">Cargando lugares...</p>
+        </div>
+        <div id="places-grid" class="cards-grid" aria-live="polite"></div>
+      </section>
+    </main>
+
+    <div id="detail-modal" class="modal hidden" aria-hidden="true">
+      <div class="modal-backdrop" data-close-modal="true"></div>
+      <section class="modal-card" role="dialog" aria-modal="true" aria-labelledby="detail-title">
+        <button class="modal-close" type="button" data-close-modal="true" aria-label="Cerrar">x</button>
+        <div id="detail-content"></div>
+      </section>
+    </div>
+
+    <div id="toast" class="toast hidden" role="status" aria-live="polite"></div>
+
+    <script src="./js/api.js"></script>
+    <script src="./js/place-images.js"></script>
+    <script src="./js/ui.js"></script>
+    <script src="./js/search.js"></script>
+  </body>
+</html>

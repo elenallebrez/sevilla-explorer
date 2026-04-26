@@ -1,0 +1,21 @@
+PREFIX : <http://example.org/turismo#>
+PREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>
+
+SELECT ?tariff ?collective ?amount ?free ?condition
+WHERE {
+  VALUES ?place { {{PLACE_VALUE}} }
+  ?place :tieneTarifa ?tariff .
+  ?tariff a :Tarifa .
+  OPTIONAL {
+    ?tariff :tieneColectivo ?collectiveNode .
+    OPTIONAL {
+      ?collectiveNode rdfs:label ?collectiveLabel .
+      FILTER(LANG(?collectiveLabel) = "" || LANGMATCHES(LANG(?collectiveLabel), "es"))
+    }
+    BIND(COALESCE(?collectiveLabel, STRAFTER(STR(?collectiveNode), "#")) AS ?collective)
+  }
+  OPTIONAL { ?tariff :importeTarifa ?amount . }
+  OPTIONAL { ?tariff :esTarifaGratuita ?free . }
+  OPTIONAL { ?tariff :condicionTarifa ?condition . }
+}
+ORDER BY ?amount ?collective

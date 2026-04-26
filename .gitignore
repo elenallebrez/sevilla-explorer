@@ -1,0 +1,30 @@
+# Python
+.venv/
+venv/
+env/
+__pycache__/
+*.py[cod]
+*.pyo
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+
+# Local runtime logs
+*.log
+
+# Local caches and generated intermediate files
+data/.cache/
+data/generated_coords_sample.ttl
+data/generated_missing_coords.ttl
+data/scripts/download_results.json
+
+# OS/editor files
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+
+# Environment variables
+.env
+.env.*
+!.env.example
